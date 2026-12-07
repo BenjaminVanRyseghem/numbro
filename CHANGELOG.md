@@ -1,5 +1,7 @@
 ### Next
 
+- Fix #778: expand large numbers before adding thousands separators when no mantissa is specified. Thanks @longint2
+
 ### 2.5.0
 
 - Fix #755: export EcmaScript modules in dist/es/. Thanks @DamienCassou

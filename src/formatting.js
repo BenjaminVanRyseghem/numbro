@@ -524,7 +524,7 @@ function toFixed(value, precision, roundingFunction = Math.round) {
  */
 function setMantissaPrecision(output, value, optionalMantissa, precision, trim, roundingFunction) {
     if (precision === -1) {
-        return output;
+        return Math.abs(value) >= 1e21 ? toFixedLarge(value, 0) : output;
     }
 
     let result = toFixed(value, precision, roundingFunction);
