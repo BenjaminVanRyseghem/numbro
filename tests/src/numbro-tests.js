@@ -24,6 +24,30 @@ const rewire = require("rewire");
 const numbro = rewire("../../src/numbro");
 
 describe("numbro", () => {
+    describe("percentage rounding", () => {
+        [Math.floor, Math.ceil].forEach((roundingFunction) => {
+            it(`preserves whole percentages with ${roundingFunction.name}`, () => {
+                for (let percent = -100; percent <= 100; percent++) {
+                    let instance = numbro(percent / 100);
+                    expect(instance.format({
+                        output: "percent",
+                        mantissa: 2,
+                        trimMantissa: true,
+                        roundingFunction
+                    })).toBe(`${percent}%`);
+                    expect(instance.value()).toBe(percent / 100);
+                }
+            });
+        });
+
+        it("still rounds fractional percentages in the requested direction", () => {
+            expect(numbro(0.29255).format({output: "percent", mantissa: 2, roundingFunction: Math.floor})).toBe("29.25%");
+            expect(numbro(0.29255).format({output: "percent", mantissa: 2, roundingFunction: Math.ceil})).toBe("29.26%");
+            expect(numbro(-0.29255).format({output: "percent", mantissa: 2, roundingFunction: Math.floor})).toBe("-29.26%");
+            expect(numbro(-0.29255).format({output: "percent", mantissa: 2, roundingFunction: Math.ceil})).toBe("-29.25%");
+        });
+    });
+
     describe("Numbro", () => {
         it("creates instances with a `_value` field", () => {
             let Numbro = numbro.__get__("Numbro");

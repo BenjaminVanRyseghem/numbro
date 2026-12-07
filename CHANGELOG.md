@@ -1,5 +1,7 @@
 ### Next
 
+- Fix #773: preserve decimal precision when scaling percentages before rounding. Thanks @longint2
+
 ### 2.5.0
 
 - Fix #755: export EcmaScript modules in dist/es/. Thanks @DamienCassou
