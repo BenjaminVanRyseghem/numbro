@@ -1,5 +1,7 @@
 ### Next
 
+- Fix #674: preserve decimal precision when unformatting abbreviated numbers. Thanks @longint2
+
 ### 2.5.0
 
 - Fix #755: export EcmaScript modules in dist/es/. Thanks @DamienCassou

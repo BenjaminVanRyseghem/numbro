@@ -24,6 +24,26 @@ const rewire = require("rewire");
 const numbro = rewire("../../src/numbro");
 
 describe("numbro", () => {
+    describe("abbreviation precision", () => {
+        [
+            ["5.0336k", 5033.6],
+            ["-5.0336k", -5033.6],
+            ["8.3883m", 8388300],
+            ["1.000001b", 1000001000],
+            ["1.000001t", 1000001000000],
+            ["($5.0336k)", -5033.6]
+        ].forEach(([input, expected]) => {
+            it(`unformats ${input} without multiplication artifacts`, () => {
+                expect(numbro.unformat(input)).toBe(expected);
+            });
+        });
+
+        it("round-trips the rounded totalLength value", () => {
+            expect(numbro.unformat(numbro(5033.599).format({totalLength: 5}))).toBe(5033.6);
+            expect(numbro.unformat(numbro(5034.599).format({totalLength: 5}))).toBe(5034.6);
+        });
+    });
+
     describe("Numbro", () => {
         it("creates instances with a `_value` field", () => {
             let Numbro = numbro.__get__("Numbro");
