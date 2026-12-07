@@ -283,10 +283,10 @@ function formatPercentage(instance, providedFormat, state, numbro) {
     let options = Object.assign({}, defaultOptions, providedFormat);
 
     if (prefixSymbol) {
-        return `%${options.spaceSeparated ? " " : ""}${output}`;
+        return insertSymbol(output, `%${options.spaceSeparated ? " " : ""}`, true, options.negative);
     }
 
-    return `${output}${options.spaceSeparated ? " " : ""}%`;
+    return insertSymbol(output, `${options.spaceSeparated ? " " : ""}%`, false, options.negative);
 }
 
 /**
@@ -335,16 +335,35 @@ function formatCurrency(instance, providedFormat, state) {
         } else if (instance._value > 0 && options.forceSign) {
             output = `+${space}${symbol}${output.slice(1)}`;
         } else {
-            output = symbol + space + output;
+            output = insertSymbol(output, symbol + space, true, options.negative);
         }
     }
 
     if (!position || position === "postfix") {
         space = !options.spaceSeparatedAbbreviation && average ? "" : space;
-        output = output + space + symbol;
+        output = insertSymbol(output, space + symbol, false, options.negative);
     }
 
     return output;
+}
+
+/**
+ * Insert a symbol inside parentheses already applied to a negative amount.
+ * Rounded zeroes have no parentheses and retain their unsigned formatting.
+ *
+ * @param {string} output - formatted number
+ * @param {string} symbol - symbol including any requested spacing
+ * @param {boolean} prefix - whether the symbol precedes the number
+ * @param {string} negative - negative-number format
+ * @return {string}
+ */
+function insertSymbol(output, symbol, prefix, negative) {
+    const parenthesized = negative === "parenthesis" && output.charAt(0) === "(";
+    if (parenthesized) {
+        output = output.slice(1, -1);
+    }
+    const result = prefix ? `${symbol}${output}` : `${output}${symbol}`;
+    return parenthesized ? `(${result})` : result;
 }
 
 /**

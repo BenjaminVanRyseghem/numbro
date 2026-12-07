@@ -332,6 +332,47 @@ describe("numbro", () => {
     describe("Regression", () => {
         const numbro = rewire("../../src/numbro"); // eslint-disable-line no-shadow
 
+        it("Issue 581: keeps percentage symbols inside negative parentheses", () => {
+            [
+                [{}, "(50%)"],
+                [{spaceSeparated: true}, "(50 %)"],
+                [{prefixSymbol: true}, "(%50)"],
+                [{prefixSymbol: true, spaceSeparated: true}, "(% 50)"]
+            ].forEach(([extra, expected]) => {
+                const options = Object.assign({output: "percent", negative: "parenthesis"}, extra);
+                expect(numbro(-0.5).format(options)).toBe(expected);
+            });
+        });
+
+        it("Issue 581: keeps currency symbols inside negative parentheses", () => {
+            [
+                [{currencyPosition: "prefix"}, "($50)"],
+                [{currencyPosition: "prefix", spaceSeparatedCurrency: true}, "($ 50)"],
+                [{currencyPosition: "postfix"}, "(50$)"],
+                [{currencyPosition: "postfix", spaceSeparatedCurrency: true}, "(50 $)"],
+                [{currencyPosition: "infix", mantissa: 2}, "(50$00)"]
+            ].forEach(([extra, expected]) => {
+                const options = Object.assign({negative: "parenthesis", currencySymbol: "$"}, extra);
+                expect(numbro(-50).formatCurrency(options)).toBe(expected);
+            });
+        });
+
+        it("Issue 581: leaves positive and rounded-zero amounts unparenthesized", () => {
+            const percentage = {output: "percent", negative: "parenthesis", mantissa: 0};
+            expect(numbro(0.5).format(percentage)).toBe("50%");
+            expect(numbro(0).format(percentage)).toBe("0%");
+            expect(numbro(-0.00001).format(percentage)).toBe("0%");
+            const currency = {negative: "parenthesis", mantissa: 0, currencySymbol: "$"};
+            expect(numbro(50).formatCurrency(currency)).toBe("$50");
+            expect(numbro(0).formatCurrency(currency)).toBe("$0");
+            expect(numbro(-0.00001).formatCurrency(currency)).toBe("$0");
+        });
+
+        it("Issue 581: keeps custom prefixes and postfixes outside the amount", () => {
+            const options = {output: "percent", negative: "parenthesis", prefix: "[", postfix: "]"};
+            expect(numbro(-0.5).format(options)).toBe("[(50%)]");
+        });
+
         it("Issue 321", () => {
             numbro("23555.12").formatCurrency("0,0.00");
         });
