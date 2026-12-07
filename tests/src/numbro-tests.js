@@ -24,6 +24,22 @@ const rewire = require("rewire");
 const numbro = rewire("../../src/numbro");
 
 describe("numbro", () => {
+    describe("large number formatting", () => {
+        [
+            [1e21, "0,0", "1,000,000,000,000,000,000,000"],
+            [-1e21, {thousandSeparated: true}, "-1,000,000,000,000,000,000,000"],
+            [2.5e25, {thousandSeparated: true}, "25,000,000,000,000,000,000,000,000"],
+            [1e21, {output: "currency", thousandSeparated: true}, "$1,000,000,000,000,000,000,000"],
+            [1e21, {mantissa: 2, thousandSeparated: true}, "1,000,000,000,000,000,000,000.00"],
+            [1e20, {thousandSeparated: true}, "100,000,000,000,000,000,000"],
+            [1e21, {exponential: true}, "1e+21"]
+        ].forEach(([value, format, expected]) => {
+            it(`formats ${value} with ${JSON.stringify(format)}`, () => {
+                expect(numbro(value).format(format)).toBe(expected);
+            });
+        });
+    });
+
     describe("Numbro", () => {
         it("creates instances with a `_value` field", () => {
             let Numbro = numbro.__get__("Numbro");
