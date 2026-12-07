@@ -20,6 +20,8 @@
  * SOFTWARE.
  */
 
+const BigNumber = require("bignumber.js");
+
 const allSuffixes = [
     {key: "ZiB", factor: Math.pow(1024, 7)},
     {key: "ZB", factor: Math.pow(1000, 7)},
@@ -143,7 +145,8 @@ function computeUnformattedValue(inputString, delimiters, currencySymbol, ordina
                     factor = Math.pow(10, 12);
                     break;
             }
-            return computeUnformattedValue(stripped, delimiters, currencySymbol, ordinal, zeroFormat, abbreviations, format) * factor;
+            let unformattedValue = computeUnformattedValue(stripped, delimiters, currencySymbol, ordinal, zeroFormat, abbreviations, format);
+            return new BigNumber(unformattedValue).times(factor).toNumber();
         }
     }
 
