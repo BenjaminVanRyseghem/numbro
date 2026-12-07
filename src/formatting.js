@@ -276,7 +276,7 @@ function formatPercentage(instance, providedFormat, state, numbro) {
     let prefixSymbol = providedFormat.prefixSymbol;
 
     let output = formatNumber({
-        instance: numbro(instance._value * 100),
+        instance: numbro(new BigNumber(instance._value).times(100).toNumber()),
         providedFormat,
         state
     });
