@@ -1,5 +1,7 @@
 ### Next
 
+- Fix #581: keep percentage and currency symbols inside negative parentheses. Thanks @longint2
+
 ### 2.5.0
 
 - Fix #755: export EcmaScript modules in dist/es/. Thanks @DamienCassou
