@@ -220,7 +220,8 @@ function formatByte(instance, providedFormat, state, numbro) {
         instance: numbro(value),
         providedFormat,
         state,
-        defaults: state.currentByteDefaultFormat()
+        defaults: state.currentByteDefaultFormat(),
+        abbreviate: false
     });
 
     return `${output}${options.spaceSeparated ? " " : ""}${suffix}`;
@@ -395,17 +396,15 @@ function computeAverage({ value, forceAverage, lowPrecision = true, abbreviation
     }
 
     if (totalLength) {
-        let isNegative = value < 0;
-        let characteristic = value.toString().split(".")[0];
-
-        let characteristicLength = isNegative
-            ? characteristic.length - 1
-            : characteristic.length;
-
-        mantissaPrecision = Math.max(totalLength - characteristicLength, 0);
+        mantissaPrecision = mantissaPrecisionForLength(value, totalLength);
     }
 
     return { value, abbreviation, mantissaPrecision };
+}
+
+function mantissaPrecisionForLength(value, totalLength) {
+    let characteristic = Math.abs(value).toString().split(".")[0];
+    return Math.max(totalLength - characteristic.length, 0);
 }
 
 /**
@@ -726,9 +725,10 @@ function insertPostfix(output, postfix) {
  * @param {globalState} state - shared state of the library
  * @param {string} decimalSeparator - string to use as decimal separator
  * @param {{}} defaults - Set of default values used for formatting
+ * @param {boolean} abbreviate - use numeric abbreviations when averaging
  * @return {string}
  */
-function formatNumber({ instance, providedFormat, state = globalState, decimalSeparator, defaults = state.currentDefaults() }) {
+function formatNumber({ instance, providedFormat, state = globalState, decimalSeparator, defaults = state.currentDefaults(), abbreviate = true }) {
     let value = instance._value;
 
     if (value === 0 && state.hasZeroFormat()) {
@@ -747,6 +747,7 @@ function formatNumber({ instance, providedFormat, state = globalState, decimalSe
     let forceAverage = options.forceAverage;
     let lowPrecision = options.lowPrecision;
     let average = !!totalLength || !!forceAverage || options.average;
+    let useAbbreviation = average && abbreviate;
 
     // default when averaging is to chop off decimals
     let mantissaPrecision = totalLength ? -1 : (average && providedFormat.mantissa === undefined ? 0 : options.mantissa);
@@ -760,7 +761,7 @@ function formatNumber({ instance, providedFormat, state = globalState, decimalSe
     let roundingFunction = options.roundingFunction;
 
     let abbreviation = "";
-    if (average) {
+    if (useAbbreviation) {
         let data = computeAverage({
             value,
             forceAverage,
@@ -777,6 +778,8 @@ function formatNumber({ instance, providedFormat, state = globalState, decimalSe
         if (totalLength) {
             mantissaPrecision = data.mantissaPrecision;
         }
+    } else if (totalLength) {
+        mantissaPrecision = mantissaPrecisionForLength(value, totalLength);
     }
 
     if (exponential) {
@@ -793,7 +796,7 @@ function formatNumber({ instance, providedFormat, state = globalState, decimalSe
     output = setCharacteristicPrecision(output, value, optionalCharacteristic, characteristicPrecision);
     output = replaceDelimiters(output, value, thousandSeparated, state, decimalSeparator);
 
-    if (average || exponential) {
+    if (useAbbreviation || exponential) {
         output = insertAbbreviation(output, abbreviation);
     }
 

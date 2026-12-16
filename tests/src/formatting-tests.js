@@ -359,6 +359,26 @@ describe("formatting", () => {
             bytes = formattingModule.__get__("bytes");
         });
 
+        describe("precision after selecting a byte unit", () => {
+            let data = [
+                [695751, "decimal", 4, "695.8 KB"],
+                [-695751, "decimal", 4, "-695.8 KB"],
+                [1030000, "binary", 4, "1006 KiB"],
+                [1030000, "general", 4, "1006 KB"],
+                [999, "decimal", 4, "999.0 B"],
+                [1000, "decimal", 4, "1.000 KB"],
+                [1023, "binary", 4, "1023 B"],
+                [1024, "binary", 4, "1.000 KiB"]
+            ];
+
+            data.forEach(([value, base, totalLength, expected]) => {
+                it(`formats ${value} bytes as ${expected} in base ${base}`, () => {
+                    let format = {output: "byte", base, average: true, totalLength, spaceSeparated: true};
+                    expect(formatting.format(numbroStub(value), format)).toBe(expected);
+                });
+            });
+        });
+
         describe("formatByte", () => {
             let formatByte = undefined;
             let getFormatByteUnits = undefined;
@@ -394,7 +414,8 @@ describe("formatting", () => {
                     instance: jasmine.anything(),
                     providedFormat: format,
                     state,
-                    defaults: state.currentByteDefaultFormat()
+                    defaults: state.currentByteDefaultFormat(),
+                    abbreviate: false
                 });
             });
 
