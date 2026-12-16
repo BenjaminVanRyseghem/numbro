@@ -1,5 +1,7 @@
 ### Next
 
+- Fix #761: Keep byte units when applying number precision. Thanks @JohnAdib
+
 ### 2.5.0
 
 - Fix #755: export EcmaScript modules in dist/es/. Thanks @DamienCassou
